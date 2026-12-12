@@ -35,29 +35,30 @@ Run only one `npm run dev` process at a time. Stop both servers with `Ctrl+C` be
 
 To recreate the local database schema and client manually, run `npm run db:local`.
 
-For PostgreSQL deployment, configure `DATABASE_URL` using `.env.example`, then use the PostgreSQL schema:
+For Supabase-backed development, configure `.env` from `.env.example` and set `USE_SUPABASE=true`; the dev launcher applies the checked-in PostgreSQL migration and generates the PostgreSQL client. For deployment, configure the same server-side environment values and apply migrations:
 
    ```bash
-   npm run db:generate
-   npx prisma migrate dev --name init
+   npm run db:deploy
+   npm run build
    ```
 
-Do not use the local SQLite database for production.
+Do not use the local SQLite database for production. See [docs/STORE_ADMIN_GUIDE.md](./docs/STORE_ADMIN_GUIDE.md) for Supabase Storage setup, admin capabilities, endpoint mapping, secret handling, and SEO.
 
 ## Routes
 
 - `/` — editorial storefront
+- `/runway.html` — VEXRA runway storefront connected to the public product API
 - `/shop` — public product catalogue
 - `/product/[slug]` — product detail and size selection
 - `/cart` — signed-in customer's cart
 - `/login`, `/register` — customer authentication
 - `/account` — customer's order history
 - `/admin/login` — separate administrator login
-- `/admin` — protected admin dashboard
+- `/admin` — protected admin dashboard for products, uploaded image galleries, sale pricing, stock, campaigns, and sales overview
 
 ## Admin account
 
-The seed script creates/updates the `INITIAL_ADMIN_EMAIL` as `SUPER_ADMIN`. Use a unique password with at least 16 characters. Run the seed command only in a controlled setup environment. Do not expose bootstrap credentials to the browser or commit `.env`.
+The seed script creates/updates the `INITIAL_ADMIN_EMAIL` as `SUPER_ADMIN`. Use a unique password with at least 16 characters. Sample products are opt-in with `SEED_SAMPLE_PRODUCTS=true`. Run the seed command only in a controlled setup environment. Do not expose bootstrap credentials to the browser or commit `.env`.
 
 ## API overview
 
@@ -66,9 +67,13 @@ The seed script creates/updates the `INITIAL_ADMIN_EMAIL` as `SUPER_ADMIN`. Use 
 - `POST /api/auth/admin-login`
 - `POST /api/auth/logout`
 - `GET /api/products` (intentionally public catalogue)
+- `GET /api/promotions` (published, scheduled storefront campaigns)
 - `GET /api/cart` (authenticated; own cart only)
 - `POST|PATCH|DELETE /api/cart/items` (authenticated; own cart only; add, set quantity, or remove a variant)
 - `GET|POST /api/admin/products` (admin only)
+- `PATCH /api/admin/products/[id]` (admin-only catalogue, gallery, price and stock changes)
+- `POST|DELETE /api/admin/uploads` (admin-only, validated image uploads)
+- `GET|POST /api/admin/promotions`, `PATCH /api/admin/promotions/[id]` (admin-only campaigns)
 - `POST /api/checkout` (authenticated; Razorpay credentials required)
 - `POST /api/payments/webhook` (Razorpay signature verification)
 

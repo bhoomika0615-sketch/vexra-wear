@@ -13,3 +13,4 @@ coverage/
 prisma/dev.db
 certificates.mcp.json
 .mcp.json
+/public/uploads/

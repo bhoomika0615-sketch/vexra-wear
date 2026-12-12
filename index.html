@@ -1,0 +1,907 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Discover VEXRA streetwear in Lonavala. Explore new arrivals, shop the collection, and find store directions.">
+  <meta name="robots" content="index,follow">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="VEXRA Streetwear">
+  <meta property="og:title" content="VEXRA Streetwear — Lonavala">
+  <meta property="og:description" content="Discover VEXRA streetwear in Lonavala. Explore new arrivals and shop the collection.">
+  <meta property="og:image" content="/vexra-logo.jpeg">
+  <meta name="twitter:card" content="summary">
+  <title>VEXRA Streetwear — Lonavala</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Suisse Intl", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      color: #000;
+      background: #fff;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .stage {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      width: 1440px;
+      height: 900px;
+      overflow: hidden;
+      background: #fff;
+      transform-origin: bottom center;
+      will-change: transform;
+    }
+
+    .model {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1200px;
+      height: 2980px;
+      transform-origin: 0 0;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .model.detail-transition { transition: transform 650ms cubic-bezier(.22,.61,.36,1); }
+
+    .model-content {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #EDE6E2;
+      opacity: 1;
+      transition: opacity 450ms ease;
+    }
+
+    .model video {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      height: 109.29%;
+      width: auto;
+      transform: translate(-50%, -4%);
+      transform-origin: top center;
+    }
+
+    .brand {
+      position: fixed;
+      left: 12px;
+      top: 16px;
+      width: 230px;
+      height: 88px;
+      z-index: 100000;
+      transform-origin: top left;
+      pointer-events: none;
+    }
+
+    .brand img { display: block; width: 100%; height: 100%; object-fit: contain; }
+    .store-info {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 100000;
+      display: flex;
+      width: 340px;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255,255,255,.84);
+      color: #000;
+      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(20px);
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.35;
+      text-align: right;
+      text-transform: uppercase;
+    }
+
+    .store-info a { color: inherit; }
+    .store-address { margin: 0; }
+    .store-actions { display: flex; gap: 16px; }
+    .store-actions a { text-underline-offset: 2px; }
+
+    .nav {
+      position: absolute;
+      left: 50%;
+      bottom: 20px;
+      z-index: 100001;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transform: translateX(-50%) scale(var(--nav-scale, 1));
+      transform-origin: center bottom;
+      white-space: nowrap;
+    }
+
+    .pill {
+      display: flex;
+      height: 28px;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border: 0;
+      border-radius: 200px;
+      background: rgba(0,0,0,.05);
+      color: #000;
+      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(20px);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .icon-pill { width: 28px; flex: 0 0 28px; color: inherit; text-decoration: none; }
+    .icon-pill svg { width: 14px; height: 14px; }
+
+    .links-pill {
+      width: 600px;
+      justify-content: space-between;
+      padding: 6px 24px;
+    }
+
+    .links-pill a {
+      padding: 0;
+      color: #000;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .2px;
+      text-transform: uppercase;
+      text-decoration: none;
+    }
+
+    .detail-panel {
+      position: fixed;
+      top: 50%;
+      z-index: 100002;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-50%);
+      transition: opacity 500ms ease, visibility 500ms ease;
+      color: #000;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.2;
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+
+    .detail-left {
+      left: 24px;
+      width: 220px;
+      gap: 20px;
+      text-align: left;
+    }
+
+    .detail-description { line-height: 1.45; }
+
+    .detail-right {
+      right: 24px;
+      width: 154px;
+      align-items: flex-end;
+      gap: 12px;
+      text-align: right;
+    }
+
+    .underlined { text-decoration: underline; text-underline-offset: 2px; }
+    .detail-panel a { color: inherit; }
+    #detail-wishlist {
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      text-transform: inherit;
+      cursor: pointer;
+    }
+
+    .sizes {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+    }
+
+    .sizes button {
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .sizes button:disabled { opacity: .4; cursor: not-allowed; }
+
+    .price {
+      font-family: "Instrument Serif", Didot, "Bodoni 72", "Times New Roman", Times, serif;
+      font-size: 40px;
+      font-variant-numeric: lining-nums;
+      font-feature-settings: "lnum" 1, "onum" 0;
+      letter-spacing: -.8px;
+      line-height: 1;
+      text-transform: none;
+      white-space: nowrap;
+    }
+
+    .cart-button {
+      width: 107px;
+      height: 32px;
+      border: 0;
+      border-radius: 23px;
+      background: #000;
+      color: #fff;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .cart-button:disabled { opacity: .45; cursor: not-allowed; }
+
+    .cart-feedback {
+      max-width: 220px;
+      margin: 0;
+      font-size: 10px;
+      line-height: 1.4;
+      text-transform: none;
+    }
+
+    .cart-feedback a { color: inherit; text-decoration: underline; }
+
+    .floating-panel {
+      position: fixed;
+      top: 126px;
+      left: 50%;
+      z-index: 100003;
+      width: min(460px, calc(100vw - 32px));
+      max-height: min(55vh, 500px);
+      overflow: auto;
+      padding: 20px;
+      border: 1px solid rgba(0,0,0,.08);
+      border-radius: 16px;
+      background: rgba(255,255,255,.96);
+      box-shadow: 0 18px 60px rgba(0,0,0,.12);
+      transform: translateX(-50%);
+    }
+
+    .floating-panel[hidden], .store-status[hidden] { display: none; }
+
+    .panel-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .panel-close {
+      width: 28px;
+      height: 28px;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(0,0,0,.06);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .search-field {
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      border: 1px solid rgba(0,0,0,.2);
+      border-radius: 8px;
+      background: #fff;
+      color: #000;
+      font: inherit;
+      font-size: 13px;
+    }
+
+    .panel-results { display: grid; gap: 2px; margin-top: 12px; }
+
+    .panel-result {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(0,0,0,.08);
+      color: inherit;
+      font-size: 12px;
+      text-decoration: none;
+    }
+
+    .panel-result:hover { opacity: .65; }
+    .panel-empty { margin: 12px 0 0; font-size: 12px; line-height: 1.5; }
+
+    .wishlist-result { display: flex; align-items: center; gap: 12px; }
+    .wishlist-result .panel-result { flex: 1; }
+    .wishlist-remove {
+      border: 0;
+      background: none;
+      color: #000;
+      font: inherit;
+      font-size: 10px;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .store-status {
+      position: fixed;
+      left: 50%;
+      bottom: 64px;
+      z-index: 100003;
+      max-width: calc(100vw - 32px);
+      padding: 10px 16px;
+      border-radius: 24px;
+      background: rgba(255,255,255,.94);
+      box-shadow: 0 6px 24px rgba(0,0,0,.1);
+      font-size: 11px;
+      text-align: center;
+      transform: translateX(-50%);
+    }
+
+    body.detail-open .detail-panel {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    @media (max-width: 640px) {
+      .brand { left: 12px; top: 12px; width: 170px; height: 65px; }
+      .store-info {
+        top: 12px;
+        right: 12px;
+        width: calc(100vw - 200px);
+        min-width: 112px;
+        max-width: 225px;
+        gap: 4px;
+        padding: 8px;
+        font-size: 8px;
+      }
+      .detail-panel { font-size: 9px; }
+      .detail-left { left: 12px; width: 29vw; }
+      .detail-right { right: 12px; width: 29vw; }
+      .detail-right { gap: 10px; }
+      .sizes { gap: 8px; }
+      .price { font-size: 30px; }
+      .floating-panel { top: 100px; padding: 16px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .model, .model-content, .detail-panel { transition-duration: 0ms; }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage" id="stage" aria-label="VEXRA streetwear runway">
+    <div id="models"></div>
+    <nav class="nav" aria-label="Main navigation">
+      <button class="pill icon-pill" id="search-toggle" type="button" aria-label="Open product search" aria-expanded="false" aria-controls="search-panel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </button>
+      <div class="pill links-pill">
+        <a href="/shop?collection=new">New arrivals</a>
+        <a href="/shop?category=Outerwear">Outerwear</a>
+        <a href="/shop?category=Tailoring">Tailoring</a>
+        <a href="/shop?category=Essentials">Essentials</a>
+        <a href="/journal">Journal</a>
+      </div>
+      <button class="pill icon-pill" id="wishlist-toggle" type="button" aria-label="Open wishlist" aria-expanded="false" aria-controls="wishlist-panel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      </button>
+      <a class="pill icon-pill" href="/account" aria-label="Account">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </a>
+      <a class="pill icon-pill" href="/cart" aria-label="Shopping bag">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      </a>
+    </nav>
+  </main>
+
+  <div class="brand" id="brand" aria-label="VEXRA streetwear clothing">
+    <img src="./vexra-logo.jpeg" alt="VEXRA streetwear clothing">
+  </div>
+
+  <aside class="store-info" aria-label="VEXRA store location and contact">
+    <p class="store-address">Upstairs, Above Swastik, Near Pragati Coffee,<br>Bakar Ali &amp; Sons Lane, Lonavala, Maharashtra 410401</p>
+    <div class="store-actions">
+      <a href="tel:+918669123797">+91 86691 23797</a>
+      <a href="https://www.google.com/maps/dir/?api=1&amp;destination=VEXRA+Streetwear+Clothing%2C+Bakar+Ali+%26+Sons+Lane%2C+Lonavala%2C+Maharashtra+410401" target="_blank" rel="noopener noreferrer">Get directions</a>
+    </div>
+  </aside>
+
+  <section class="floating-panel" id="search-panel" aria-label="Search products" hidden>
+    <div class="panel-heading">
+      <span>Search the collection</span>
+      <button class="panel-close" type="button" data-close-panel="search-panel" aria-label="Close search">×</button>
+    </div>
+    <input class="search-field" id="search-input" type="search" placeholder="Search products" autocomplete="off">
+    <div class="panel-results" id="search-results" aria-live="polite"></div>
+  </section>
+
+  <section class="floating-panel" id="wishlist-panel" aria-label="Saved products" hidden>
+    <div class="panel-heading">
+      <span>Your wishlist</span>
+      <button class="panel-close" type="button" data-close-panel="wishlist-panel" aria-label="Close wishlist">×</button>
+    </div>
+    <div class="panel-results" id="wishlist-results" aria-live="polite"></div>
+  </section>
+
+  <div class="store-status" id="store-status" role="status" aria-live="polite">Loading the collection…</div>
+
+  <section class="detail-panel detail-left" id="detail-left" aria-live="polite">
+    <div id="product-name"></div>
+    <div class="detail-description" id="product-description"></div>
+    <a class="underlined" id="more-details" href="/shop">More details</a>
+  </section>
+  <section class="detail-panel detail-right" aria-label="Product options">
+    <button class="underlined" id="detail-wishlist" type="button">Add to wishlist</button>
+    <div class="sizes" id="size-options" role="group" aria-label="Available sizes"></div>
+    <div class="price" id="product-price"></div>
+    <button class="cart-button" id="add-to-cart" type="button" disabled>Add to cart</button>
+    <p class="cart-feedback" id="cart-feedback" role="status" aria-live="polite"></p>
+  </section>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var CX = [-96.5, -1.0, 108.5, 263, 460.5, 694, 1013, 1422.5, 1832];
+      var BY = [506, 521, 554, 600, 662, 736, 831, 961, 1091];
+      var SC = [0.034167, 0.046667, 0.0675, 0.098333, 0.139167, 0.188333, 0.251667, 0.339167, 0.4572];
+      var NAT_W = 1200;
+      var NAT_H = 2980;
+      var PERIOD = 8;
+      var SLOT_MS = 3600;
+      var products = [];
+      var models = [];
+      var stage = document.getElementById("stage");
+      var brand = document.getElementById("brand");
+      var storeStatus = document.getElementById("store-status");
+      var progress = 0;
+      var lastTime = null;
+      var paused = false;
+      var closingDetail = false;
+      var selected = -1;
+      var selectedVariantId = "";
+      var addToCartBusy = false;
+      var coverScale = 1;
+      var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var spacing;
+      var wishlistIds = [];
+
+      try {
+        var storedWishlist = JSON.parse(localStorage.getItem("vexra-wishlist") || "[]");
+        if (Array.isArray(storedWishlist)) wishlistIds = storedWishlist.filter(function (id) { return typeof id === "string"; });
+      } catch (error) {
+        console.error("[wishlist] Unable to read saved products.", error);
+      }
+
+      function lerp(a, b, t) { return a + (b - a) * t; }
+
+      function productUrl(product) { return "/product/" + encodeURIComponent(product.slug); }
+
+      function formatPrice(pricePaise) {
+        return "₹" + (pricePaise / 100).toLocaleString("en-IN");
+      }
+
+      function showStatus(message) {
+        storeStatus.textContent = message;
+        storeStatus.hidden = false;
+      }
+
+      function appendProductResult(container, product) {
+        var link = document.createElement("a");
+        link.className = "panel-result";
+        link.href = productUrl(product);
+        var name = document.createElement("span");
+        name.textContent = product.name;
+        var price = document.createElement("span");
+        price.textContent = formatPrice(product.pricePaise);
+        link.appendChild(name);
+        link.appendChild(price);
+        container.appendChild(link);
+      }
+
+      function renderSearchResults() {
+        var container = document.getElementById("search-results");
+        var query = document.getElementById("search-input").value.trim().toLowerCase();
+        container.replaceChildren();
+        if (!query) {
+          var prompt = document.createElement("p");
+          prompt.className = "panel-empty";
+          prompt.textContent = products.length ? "Type a product name or category to search." : "No products are currently available.";
+          container.appendChild(prompt);
+          return;
+        }
+        var matches = products.filter(function (product) {
+          return [product.name, product.description, product.category].join(" ").toLowerCase().indexOf(query) !== -1;
+        }).slice(0, 8);
+        if (!matches.length) {
+          var empty = document.createElement("p");
+          empty.className = "panel-empty";
+          empty.textContent = "No products match your search.";
+          container.appendChild(empty);
+          return;
+        }
+        matches.forEach(function (product) { appendProductResult(container, product); });
+      }
+
+      function saveWishlist() {
+        try {
+          localStorage.setItem("vexra-wishlist", JSON.stringify(wishlistIds));
+          return true;
+        } catch (error) {
+          console.error("[wishlist] Unable to save products.", error);
+          showStatus("Your browser could not save the wishlist. It may be unavailable in this session.");
+          return false;
+        }
+      }
+
+      function isWishlisted(product) { return wishlistIds.indexOf(product.id) !== -1; }
+
+      function renderWishlist() {
+        var container = document.getElementById("wishlist-results");
+        container.replaceChildren();
+        var saved = products.filter(isWishlisted);
+        if (!saved.length) {
+          var empty = document.createElement("p");
+          empty.className = "panel-empty";
+          empty.textContent = "Your wishlist is empty. Open a product and add it here.";
+          container.appendChild(empty);
+        } else {
+          saved.forEach(function (product) {
+            var row = document.createElement("div");
+            row.className = "wishlist-result";
+            appendProductResult(row, product);
+            var remove = document.createElement("button");
+            remove.className = "wishlist-remove";
+            remove.type = "button";
+            remove.textContent = "Remove";
+            remove.setAttribute("aria-label", "Remove " + product.name + " from wishlist");
+            remove.addEventListener("click", function () { toggleWishlist(product); });
+            row.appendChild(remove);
+            container.appendChild(row);
+          });
+        }
+        document.getElementById("wishlist-toggle").setAttribute("aria-label", "Open wishlist (" + saved.length + " saved)");
+        if (selected !== -1) {
+          document.getElementById("detail-wishlist").textContent = isWishlisted(products[selected]) ? "Remove from wishlist" : "Add to wishlist";
+        }
+      }
+
+      function toggleWishlist(product) {
+        var index = wishlistIds.indexOf(product.id);
+        if (index === -1) wishlistIds.push(product.id);
+        else wishlistIds.splice(index, 1);
+        saveWishlist();
+        renderWishlist();
+      }
+
+      function togglePanel(panelId, otherPanelId) {
+        var panel = document.getElementById(panelId);
+        var other = document.getElementById(otherPanelId);
+        var opening = panel.hidden;
+        panel.hidden = !opening;
+        other.hidden = true;
+        document.getElementById("search-toggle").setAttribute("aria-expanded", String(panelId === "search-panel" && opening));
+        document.getElementById("wishlist-toggle").setAttribute("aria-expanded", String(panelId === "wishlist-panel" && opening));
+        if (opening && panelId === "search-panel") {
+          renderSearchResults();
+          document.getElementById("search-input").focus();
+        }
+        if (opening && panelId === "wishlist-panel") renderWishlist();
+      }
+
+      function place(el, q) {
+        var i = Math.floor(q);
+        var f = q - i;
+        var s = lerp(SC[i], SC[i + 1], f);
+        var cx = lerp(CX[i], CX[i + 1], f);
+        var by = lerp(BY[i], BY[i + 1], f);
+        var x = cx - (NAT_W * s) / 2;
+        var y = by - (NAT_H * s);
+        el.style.transform = "translate3d(" + x + "px," + y + "px,0) scale(" + s + ")";
+        el.style.zIndex = String(Math.round(s * 10000));
+        el.dataset.scale = String(s);
+      }
+
+      function detailTransform(el, animate) {
+        if (!animate) el.style.transition = "none";
+        var s = (window.innerHeight * 0.9) / (NAT_H * coverScale);
+        var maxBoxW = window.innerWidth <= 640
+          ? Math.max(80, window.innerWidth - 24)
+          : Math.max(80, window.innerWidth - 600);
+        if (NAT_W * s * coverScale > maxBoxW) s = maxBoxW / (NAT_W * coverScale);
+        var mcy = 900 - window.innerHeight / (2 * coverScale);
+        var x = 720 - (NAT_W * s) / 2;
+        var y = mcy - (NAT_H * s) / 2;
+        el.style.transform = "translate3d(" + x + "px," + y + "px,0) scale(" + s + ")";
+        el.style.zIndex = "99999";
+        if (!animate) {
+          requestAnimationFrame(function () { el.style.transition = ""; });
+        }
+      }
+
+      function updateScale() {
+        coverScale = Math.max(window.innerWidth / 1440, window.innerHeight / 900);
+        stage.style.transform = "translateX(-50%) scale(" + coverScale + ")";
+        brand.style.transform = "scale(" + coverScale + ")";
+        stage.style.setProperty("--nav-scale", String(Math.min(1, window.innerWidth / (728 * coverScale))));
+        if (selected !== -1) detailTransform(models[selected].element, false);
+      }
+
+      function setPlayback(model, shouldPlay) {
+        if (!model.video) return;
+        if (shouldPlay) {
+          var result = model.video.play();
+          if (result && typeof result.catch === "function") result.catch(function () {});
+        } else {
+          model.video.pause();
+        }
+      }
+
+      function onModelEnter(index) {
+        if (selected !== -1 || closingDetail) return;
+        paused = true;
+        models.forEach(function (model, modelIndex) {
+          model.content.style.opacity = modelIndex === index ? "1" : "0.7";
+          setPlayback(model, modelIndex === index);
+        });
+      }
+
+      function onModelLeave() {
+        if (selected !== -1 || closingDetail) return;
+        paused = false;
+        models.forEach(function (model) {
+          model.content.style.opacity = "1";
+          setPlayback(model, true);
+        });
+      }
+
+      function openDetail(index) {
+        if (selected !== -1) return;
+        var product = products[index];
+        selected = index;
+        paused = true;
+        history.pushState({ vexraDetail: index }, "", location.href);
+        document.body.classList.add("detail-open");
+        document.getElementById("product-name").textContent = product.name;
+        document.getElementById("product-description").textContent = product.description;
+        document.getElementById("product-price").textContent = formatPrice(product.pricePaise);
+        document.getElementById("more-details").href = productUrl(product);
+        document.getElementById("cart-feedback").replaceChildren();
+        renderSizeOptions(product);
+        renderWishlist();
+        models.forEach(function (model, modelIndex) {
+          model.content.style.opacity = modelIndex === index ? "1" : "0";
+          setPlayback(model, modelIndex === index);
+        });
+        models[index].runwayTransform = models[index].element.style.transform;
+        models[index].element.classList.add("detail-transition");
+        detailTransform(models[index].element, true);
+      }
+
+      function renderSizeOptions(product) {
+        var container = document.getElementById("size-options");
+        var addButton = document.getElementById("add-to-cart");
+        var available = Array.isArray(product.variants)
+          ? product.variants.filter(function (variant) { return variant.stock - (variant.reserved || 0) > 0; })
+          : [];
+        container.replaceChildren();
+        selectedVariantId = available.length ? available[0].id : "";
+        if (!available.length) {
+          var unavailable = document.createElement("span");
+          unavailable.textContent = "Unavailable";
+          container.appendChild(unavailable);
+        } else {
+          available.forEach(function (variant) {
+            var button = document.createElement("button");
+            button.type = "button";
+            button.textContent = variant.size;
+            button.setAttribute("aria-pressed", String(variant.id === selectedVariantId));
+            if (variant.id === selectedVariantId) button.className = "underlined";
+            button.addEventListener("click", function () {
+              selectedVariantId = variant.id;
+              Array.from(container.querySelectorAll("button")).forEach(function (option) {
+                var active = option === button;
+                option.className = active ? "underlined" : "";
+                option.setAttribute("aria-pressed", String(active));
+              });
+              document.getElementById("cart-feedback").replaceChildren();
+            });
+            container.appendChild(button);
+          });
+        }
+        addButton.disabled = !selectedVariantId;
+        addButton.textContent = selectedVariantId ? "Add to cart" : "Unavailable";
+      }
+
+      async function addSelectedToCart() {
+        var button = document.getElementById("add-to-cart");
+        var feedback = document.getElementById("cart-feedback");
+        if (!selectedVariantId || addToCartBusy) return;
+        addToCartBusy = true;
+        button.disabled = true;
+        button.textContent = "Adding…";
+        feedback.replaceChildren();
+        try {
+          var response = await fetch("/api/cart/items", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ variantId: selectedVariantId, quantity: 1 })
+          });
+          var data = await response.json().catch(function () { return null; });
+          if (!response.ok) {
+            var message = data && typeof data.error === "string" ? data.error : "Unable to add this item right now.";
+            feedback.appendChild(document.createTextNode(message + " "));
+            if (response.status === 401) {
+              var signIn = document.createElement("a");
+              signIn.href = "/login";
+              signIn.textContent = "Sign in";
+              feedback.appendChild(signIn);
+            }
+            return;
+          }
+          feedback.appendChild(document.createTextNode("Added to your bag. "));
+          var viewBag = document.createElement("a");
+          viewBag.href = "/cart";
+          viewBag.textContent = "View bag";
+          feedback.appendChild(viewBag);
+        } catch (error) {
+          console.error("[add-to-cart] Request failed.", error);
+          feedback.textContent = "Unable to reach the store. Check your connection and try again.";
+        } finally {
+          addToCartBusy = false;
+          button.disabled = !selectedVariantId;
+          button.textContent = selectedVariantId ? "Add to cart" : "Unavailable";
+        }
+      }
+
+      function closeDetail() {
+        if (selected === -1) return;
+        var previous = selected;
+        selected = -1;
+        closingDetail = true;
+        paused = true;
+        document.body.classList.remove("detail-open");
+        models.forEach(function (model, index) {
+          model.content.style.opacity = "1";
+          setPlayback(model, true);
+          model.element.style.zIndex = String(Math.round(Number(model.element.dataset.scale) * 10000));
+          if (index === previous) model.element.style.transform = model.runwayTransform;
+        });
+        window.setTimeout(function () {
+          models[previous].element.classList.remove("detail-transition");
+          closingDetail = false;
+          paused = false;
+        }, reducedMotion ? 0 : 680);
+      }
+
+      function makeModel(index) {
+        var product = products[index];
+        var element = document.createElement("div");
+        element.className = "model";
+        element.setAttribute("role", "button");
+        element.setAttribute("tabindex", "0");
+        element.setAttribute("aria-label", product.name);
+        var content = document.createElement("div");
+        content.className = "model-content";
+        element.appendChild(content);
+        stage.insertBefore(element, stage.firstChild);
+        var model = { element: element, content: content, video: null, product: product };
+        element.addEventListener("mouseenter", function () { onModelEnter(index); });
+        element.addEventListener("mouseleave", onModelLeave);
+        element.addEventListener("click", function () { openDetail(index); });
+        element.addEventListener("keydown", function (event) {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            openDetail(index);
+          }
+        });
+        return model;
+      }
+
+      async function loadProducts() {
+        try {
+          var response = await fetch("/api/products", { cache: "no-store" });
+          var data = await response.json().catch(function () { return null; });
+          if (!response.ok) {
+            var message = data && typeof data.error === "string" ? data.error : "Unable to load the collection.";
+            throw new Error(message);
+          }
+          if (!data || !Array.isArray(data.products)) throw new Error("The store returned an invalid product list.");
+          products = data.products.filter(function (product) {
+            return Array.isArray(product.variants) && product.variants.some(function (variant) {
+              return variant.stock - (variant.reserved || 0) > 0;
+            });
+          });
+          models = products.map(function (product, index) { return makeModel(index); });
+          spacing = models.length ? PERIOD / models.length : 0;
+          models.forEach(function (model, index) {
+            place(model.element, (index * spacing) % PERIOD);
+          });
+          wishlistIds = wishlistIds.filter(function (id) {
+            return products.some(function (product) { return product.id === id; });
+          });
+          saveWishlist();
+          renderWishlist();
+          if (!products.length) {
+            showStatus("The backend is connected, but there are no published, in-stock products yet.");
+          } else {
+            storeStatus.hidden = true;
+          }
+          updateScale();
+        } catch (error) {
+          console.error("[products] Failed to load the collection.", error);
+          showStatus(error instanceof Error ? error.message : "Unable to load the collection.");
+        }
+      }
+
+      function frame(now) {
+        if (lastTime === null) lastTime = now;
+        var dt = now - lastTime;
+        lastTime = now;
+        if (!paused && !reducedMotion) {
+          progress = (progress + dt / SLOT_MS) % PERIOD;
+          for (var i = 0; i < models.length; i++) place(models[i].element, (i * spacing + progress) % PERIOD);
+        }
+        requestAnimationFrame(frame);
+      }
+
+      document.getElementById("search-toggle").addEventListener("click", function () {
+        togglePanel("search-panel", "wishlist-panel");
+      });
+      document.getElementById("wishlist-toggle").addEventListener("click", function () {
+        togglePanel("wishlist-panel", "search-panel");
+      });
+      document.getElementById("search-input").addEventListener("input", renderSearchResults);
+      document.querySelectorAll("[data-close-panel]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          var panelId = button.getAttribute("data-close-panel");
+          document.getElementById(panelId).hidden = true;
+          document.getElementById("search-toggle").setAttribute("aria-expanded", "false");
+          document.getElementById("wishlist-toggle").setAttribute("aria-expanded", "false");
+        });
+      });
+      document.getElementById("detail-wishlist").addEventListener("click", function () {
+        if (selected !== -1) toggleWishlist(products[selected]);
+      });
+      document.getElementById("add-to-cart").addEventListener("click", addSelectedToCart);
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+          document.getElementById("search-panel").hidden = true;
+          document.getElementById("wishlist-panel").hidden = true;
+          document.getElementById("search-toggle").setAttribute("aria-expanded", "false");
+          document.getElementById("wishlist-toggle").setAttribute("aria-expanded", "false");
+        }
+      });
+      updateScale();
+      window.addEventListener("resize", updateScale);
+      window.addEventListener("popstate", closeDetail);
+      requestAnimationFrame(frame);
+      loadProducts();
+    }());
+  </script>
+</body>
+</html>

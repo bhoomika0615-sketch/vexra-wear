@@ -1,4 +1,11 @@
 import Link from "next/link";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Journal",
+  description: "Notes on materials, form, and the ideas behind Atelier Noir.",
+  alternates: { canonical: "/journal" }
+};
 
 export default function JournalPage() {
   return (

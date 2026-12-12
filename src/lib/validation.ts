@@ -2,6 +2,15 @@ import { z } from "zod";
 
 export const emailSchema = z.string().trim().email().max(254).transform(v => v.toLowerCase());
 export const passwordSchema = z.string().min(12).max(128);
+const imageUrlSchema = z.string().trim().max(2000).refine((value) => {
+  if (/^\/uploads\/[0-9a-f-]{36}\.(?:jpg|png|webp)$/i.test(value)) return true;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}, "Use a secure HTTPS image URL or a server-uploaded image.");
 export const registerSchema = z.object({
   name: z.string().trim().min(2).max(80).regex(/^[\p{L}\p{M} .'-]+$/u),
   email: emailSchema,
@@ -24,10 +33,106 @@ export const productSchema = z.object({
   description: z.string().trim().min(10).max(5000),
   category: z.string().trim().min(2).max(60),
   pricePaise: z.number().int().min(100).max(50000000),
+  compareAtPaise: z.number().int().min(100).max(50000000).nullable().default(null),
   published: z.boolean().default(false),
   featured: z.boolean().default(false),
-  images: z.array(z.object({ url: z.string().url().max(2000), alt: z.string().trim().max(160) }).strict()).max(8)
-}).strict();
+  images: z.array(z.object({ url: imageUrlSchema, alt: z.string().trim().max(160) }).strict()).max(8),
+  variants: z.array(z.object({
+    size: z.string().trim().min(1).max(32).regex(/^[A-Za-z0-9][A-Za-z0-9 ._/-]{0,30}$/),
+    color: z.string().trim().min(1).max(60).default("Black"),
+    stock: z.number().int().min(0).max(100000)
+  }).strict()).max(30).default([])
+}).strict().superRefine((product, context) => {
+  const sizes = new Set<string>();
+  product.variants.forEach((variant, index) => {
+    const normalizedSize = variant.size.toLowerCase();
+    if (sizes.has(normalizedSize)) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Product sizes must be unique.",
+        path: ["variants", index, "size"]
+      });
+    }
+    sizes.add(normalizedSize);
+  });
+  if (product.published && product.variants.length === 0) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "Published products require at least one size variant.",
+      path: ["variants"]
+    });
+  }
+  if (product.published && product.images.length === 0) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "Published products require at least one product image.",
+      path: ["images"]
+    });
+  }
+  const imageUrls = new Set<string>();
+  product.images.forEach((image, index) => {
+    if (imageUrls.has(image.url)) {
+      context.addIssue({ code: z.ZodIssueCode.custom, message: "Product images must be unique.", path: ["images", index, "url"] });
+    }
+    imageUrls.add(image.url);
+  });
+  if (product.compareAtPaise !== null && product.compareAtPaise <= product.pricePaise) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "The original price must be greater than the sale price.",
+      path: ["compareAtPaise"]
+    });
+  }
+});
+
+export const productUpdateSchema = z.object({
+  pricePaise: z.number().int().min(100).max(50000000).optional(),
+  compareAtPaise: z.number().int().min(100).max(50000000).nullable().optional(),
+  published: z.boolean().optional(),
+  featured: z.boolean().optional(),
+  images: z.array(z.object({ url: imageUrlSchema, alt: z.string().trim().max(160) }).strict()).max(8).optional(),
+  variants: z.array(z.object({
+    id: z.string().cuid(),
+    stock: z.number().int().min(0).max(100000)
+  }).strict()).max(30).optional()
+}).strict().refine((value) => Object.keys(value).length > 0).superRefine((value, context) => {
+  const imageUrls = new Set<string>();
+  value.images?.forEach((image, index) => {
+    if (imageUrls.has(image.url)) {
+      context.addIssue({ code: z.ZodIssueCode.custom, message: "Product images must be unique.", path: ["images", index, "url"] });
+    }
+    imageUrls.add(image.url);
+  });
+  const variantIds = new Set<string>();
+  value.variants?.forEach((variant, index) => {
+    if (variantIds.has(variant.id)) {
+      context.addIssue({ code: z.ZodIssueCode.custom, message: "Inventory entries must be unique.", path: ["variants", index, "id"] });
+    }
+    variantIds.add(variant.id);
+  });
+});
+
+export const promotionSchema = z.object({
+  title: z.string().trim().min(2).max(120),
+  description: z.string().trim().max(280).default(""),
+  imageUrl: imageUrlSchema,
+  imageAlt: z.string().trim().min(2).max(160),
+  href: z.string().trim().min(1).max(500).refine(
+    (value) => value.startsWith("/") && !value.startsWith("//") && !value.includes("\\") && !/[\u0000-\u001f]/.test(value),
+    "Campaign links must stay on this website."
+  ),
+  startsAt: z.string().datetime().nullable().optional(),
+  endsAt: z.string().datetime().nullable().optional(),
+  published: z.boolean().default(false)
+}).strict().superRefine((promotion, context) => {
+  if (promotion.startsAt && promotion.endsAt && promotion.endsAt <= promotion.startsAt) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "The campaign end must be after its start.",
+      path: ["endsAt"]
+    });
+  }
+});
 
 export const shippingAddressSchema = z.object({
   fullName: z.string().trim().min(2).max(100),

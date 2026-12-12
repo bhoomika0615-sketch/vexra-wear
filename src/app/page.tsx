@@ -4,17 +4,39 @@ import { Reveal } from "@/components/reveal";
 import { MotionLink } from "@/components/motion-link";
 import { ProductRail } from "@/components/product-rail";
 import { SartorialStage } from "@/components/sartorial-stage";
+import { PromotionBanner } from "@/components/promotion-banner";
+import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Modern Menswear",
+  description: "Explore considered modern menswear, architectural silhouettes, and current sale pieces from Atelier Noir.",
+  alternates: { canonical: "/" }
+};
 export default async function HomePage() {
-  const records = await prisma.product.findMany({
-    where: { published: true },
-    include: {
-      images: { orderBy: { position: "asc" }, take: 1 },
-      variants: { select: { stock: true, reserved: true } }
-    },
-    orderBy: { createdAt: "desc" }
-  });
+  const now = new Date();
+  const [records, promotions] = await Promise.all([
+    prisma.product.findMany({
+      where: { published: true },
+      include: {
+        images: { orderBy: { position: "asc" }, take: 1 },
+        variants: { select: { stock: true, reserved: true } }
+      },
+      orderBy: { createdAt: "desc" }
+    }),
+    prisma.promotion.findMany({
+      where: {
+        published: true,
+        AND: [
+          { OR: [{ startsAt: null }, { startsAt: { lte: now } }] },
+          { OR: [{ endsAt: null }, { endsAt: { gt: now } }] }
+        ]
+      },
+      select: { id: true, title: true, description: true, imageUrl: true, imageAlt: true, href: true },
+      orderBy: { createdAt: "desc" },
+      take: 4
+    })
+  ]);
   const products = records.map((product) => ({
     id: product.id,
     slug: product.slug,
@@ -43,6 +65,7 @@ export default async function HomePage() {
   ];
 
   return <main>
+    <PromotionBanner promotions={promotions} />
     <section className="container hero-wrap">
       <div className="hero">
         <Reveal className="hero-copy" delay={0.05}>

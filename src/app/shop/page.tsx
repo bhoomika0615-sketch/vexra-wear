@@ -2,8 +2,14 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { Reveal } from "@/components/reveal";
 import { MotionLink } from "@/components/motion-link";
+import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Shop Modern Menswear",
+  description: "Browse the Atelier Noir collection by category, new arrivals, and current sale prices.",
+  alternates: { canonical: "/shop" }
+};
 
 const categories = ["All pieces", "Outerwear", "Tailoring", "Essentials"];
 

@@ -1,26 +1,65 @@
 import { redirect } from "next/navigation";
-import { requireAdmin } from "@/lib/auth";
+import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { AdminProductForm } from "@/components/admin-product-form";
+import { AdminProductList } from "@/components/admin-product-list";
+import { AdminPromotionForm } from "@/components/admin-promotion-form";
+import { AdminPromotionList } from "@/components/admin-promotion-list";
+import { AdminSignOut } from "@/components/admin-sign-out";
 export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
-  try {
-    await requireAdmin();
-  } catch {
-    redirect("/admin/login");
-  }
+  const user = await getCurrentUser();
+  if (!user) redirect("/admin/login");
+  if (user.role !== "ADMIN" && user.role !== "SUPER_ADMIN") redirect("/");
 
-  const [products, orders, users] = await Promise.all([
+  const [productCount, orderCount, customerCount, sales, products, promotions, recentOrders] = await Promise.all([
     prisma.product.count(),
     prisma.order.count(),
-    prisma.user.count()
+    prisma.user.count({ where: { role: "CUSTOMER" } }),
+    prisma.order.aggregate({
+      where: { status: { in: ["PAID", "PROCESSING", "SHIPPED", "DELIVERED"] } },
+      _sum: { totalPaise: true }
+    }),
+    prisma.product.findMany({
+      select: {
+        id: true, slug: true, name: true, pricePaise: true, compareAtPaise: true,
+        published: true, featured: true,
+        images: { select: { url: true, alt: true }, orderBy: { position: "asc" } },
+        variants: { select: { id: true, size: true, stock: true, reserved: true } }
+      },
+      orderBy: { createdAt: "desc" }
+    }),
+    prisma.promotion.findMany({
+      select: { id: true, title: true, published: true, href: true },
+      orderBy: { createdAt: "desc" }
+    }),
+    prisma.order.findMany({
+      select: {
+        id: true, orderNumber: true, status: true, totalPaise: true, createdAt: true,
+        user: { select: { name: true } }
+      },
+      orderBy: { createdAt: "desc" },
+      take: 10
+    })
   ]);
-  const metrics = [["Products", products], ["Orders", orders], ["Customers", users]] as const;
+  const metrics = [
+    ["Products", productCount.toLocaleString("en-IN")],
+    ["Orders", orderCount.toLocaleString("en-IN")],
+    ["Customers", customerCount.toLocaleString("en-IN")],
+    ["Paid sales", `₹${((sales._sum.totalPaise ?? 0) / 100).toLocaleString("en-IN")}`]
+  ] as const;
 
   return (
     <main className="container section admin-page">
-      <div className="eyebrow">ATELIER NOIR / CONTROL ROOM</div>
-      <h1 className="section-title">Administration</h1>
+      <header className="admin-heading">
+        <div>
+          <div className="eyebrow">VEXRA / CONTROL ROOM</div>
+          <h1 className="section-title">Administration</h1>
+          <p className="admin-note">Signed in as {user.email}</p>
+        </div>
+        <AdminSignOut />
+      </header>
       <section className="admin-metrics" aria-label="Store overview">
         {metrics.map(([label, count]) => (
           <article className="admin-metric" key={label}>
@@ -29,7 +68,32 @@ export default async function AdminPage() {
           </article>
         ))}
       </section>
-      <p className="admin-note">Product management API is available to authorized administrators. See README for API usage and deployment setup.</p>
+      <AdminProductForm />
+      <AdminProductList products={products} />
+      <AdminPromotionForm />
+      <AdminPromotionList promotions={promotions} />
+      <section className="admin-product-manager" aria-labelledby="admin-orders-title">
+        <div className="eyebrow">Commerce / recent activity</div>
+        <h2 id="admin-orders-title">Recent orders</h2>
+        {recentOrders.length ? (
+          <div className="admin-orders-wrap">
+            <table className="admin-orders">
+              <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Status</th><th>Total</th></tr></thead>
+              <tbody>
+                {recentOrders.map((order) => (
+                  <tr key={order.id}>
+                    <td>{order.orderNumber}</td>
+                    <td>{order.user.name}</td>
+                    <td><time dateTime={order.createdAt.toISOString()}>{order.createdAt.toLocaleDateString("en-IN")}</time></td>
+                    <td>{order.status.replaceAll("_", " ")}</td>
+                    <td>₹{(order.totalPaise / 100).toLocaleString("en-IN")}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : <p className="admin-note">No orders have been placed yet.</p>}
+      </section>
     </main>
   );
 }

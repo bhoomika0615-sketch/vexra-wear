@@ -8,7 +8,7 @@ async function main(){
  const passwordHash=await bcrypt.hash(password,12);
  await prisma.user.upsert({where:{email},update:{passwordHash,role:"SUPER_ADMIN"},create:{email,name:"Atelier Noir Administrator",passwordHash,role:"SUPER_ADMIN"}});
  const count=await prisma.product.count();
- if(count===0){
+ if(process.env.SEED_SAMPLE_PRODUCTS==="true"&&count===0){
   const products=[
    {slug:"structured-wool-coat",name:"Structured Wool Coat",description:"A considered outer layer with a clean architectural silhouette and a soft, substantial hand feel.",category:"Outerwear",pricePaise:249900,featured:true,images:[{url:"https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=1000&q=85",alt:"Editorial long coat"}],sizes:["S","M","L","XL"]},
    {slug:"relaxed-tailored-trouser",name:"Relaxed Tailored Trouser",description:"A fluid tailored trouser designed for movement, balance and everyday refinement.",category:"Tailoring",pricePaise:89900,featured:true,images:[{url:"https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1000&q=85",alt:"Modern tailored outfit"}],sizes:["30","32","34","36"]},

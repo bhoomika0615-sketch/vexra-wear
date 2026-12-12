@@ -1,9 +1,11 @@
 import { spawn, spawnSync } from "node:child_process";
+import nextEnv from "@next/env";
 import net from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+nextEnv.loadEnvConfig(projectRoot);
 const nextCli = path.join(projectRoot, "node_modules", "next", "dist", "bin", "next");
 const prismaCli = path.join(projectRoot, "node_modules", "prisma", "build", "index.js");
 const servers = [];
@@ -37,8 +39,14 @@ function stopServers(signal = "SIGTERM") {
 
 try {
   await Promise.all([assertPortAvailable(3000), assertPortAvailable(3443)]);
-  runPrisma(["db", "push", "--schema", "prisma/schema.sqlite.prisma"]);
-  runPrisma(["generate", "--schema", "prisma/schema.sqlite.prisma"]);
+  if (process.env.USE_SUPABASE === "true") {
+    if (!process.env.DATABASE_URL) throw new Error("Set DATABASE_URL before starting with USE_SUPABASE=true.");
+    runPrisma(["migrate", "deploy"]);
+    runPrisma(["generate"]);
+  } else {
+    runPrisma(["db", "push", "--schema", "prisma/schema.sqlite.prisma"]);
+    runPrisma(["generate", "--schema", "prisma/schema.sqlite.prisma"]);
+  }
 
   const commonEnv = {
     ...process.env,
