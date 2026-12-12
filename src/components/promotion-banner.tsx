@@ -17,7 +17,7 @@ export function PromotionBanner({ promotions }: { promotions: Promotion[] }) {
         <Link className="promotion-card" href={promotion.href} key={promotion.id}>
           <img src={promotion.imageUrl} alt={promotion.imageAlt} />
           <span className="promotion-card-copy">
-            <span className="eyebrow">Atelier Noir / Campaign</span>
+            <span className="eyebrow">VEXRA / Campaign</span>
             <strong>{promotion.title}</strong>
             {promotion.description && <span>{promotion.description}</span>}
             <span className="text-link">Explore campaign <span aria-hidden="true">↗</span></span>

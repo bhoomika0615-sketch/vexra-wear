@@ -1,6 +1,6 @@
-# ATELIER NOIR — Full-stack men's fashion commerce
+# VEXRA Streetwear — Full-stack storefront
 
-A new editorial menswear e-commerce project built with Next.js App Router, TypeScript, PostgreSQL, Prisma and a server-side session model.
+VEXRA's dynamic storefront and admin tools use Next.js App Router, TypeScript, Prisma, local SQLite for development, and PostgreSQL for Supabase-backed deployment.
 
 ## Requirements
 
@@ -24,10 +24,12 @@ A new editorial menswear e-commerce project built with Next.js App Router, TypeS
    npm run dev
    ```
 
-The development command starts both local origins:
+The development command starts both local origins and opens the VEXRA storefront in your default browser:
 
    - HTTP: `http://localhost:3000`
    - HTTPS: `https://localhost:3443`
+
+The root URL redirects to `/runway.html`, the backend-connected VEXRA storefront. Opening the root `index.html` from a static server also forwards to `http://localhost:3000/`.
 
 It creates the local SQLite database at `prisma/dev.db` and generates a SQLite Prisma client automatically. Next.js generates a local self-signed HTTPS certificate; your browser may ask you to accept its warning. For a trusted certificate, install [mkcert](https://github.com/FiloSottile/mkcert#installation) and run `mkcert -install` before starting the servers. No `.env` file or PostgreSQL installation is needed for local development.
 
@@ -46,8 +48,8 @@ Do not use the local SQLite database for production. See [docs/STORE_ADMIN_GUIDE
 
 ## Routes
 
-- `/` — editorial storefront
-- `/runway.html` — VEXRA runway storefront connected to the public product API
+- `/` — redirects to the default VEXRA storefront at `/runway.html`
+- `/runway.html` — dynamic VEXRA runway storefront connected to the public product and campaign APIs
 - `/shop` — public product catalogue
 - `/product/[slug]` — product detail and size selection
 - `/cart` — signed-in customer's cart

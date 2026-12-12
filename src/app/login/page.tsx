@@ -5,7 +5,7 @@ export default function LoginPage() {
     <main className="form-shell auth-page">
       <div className="eyebrow">Welcome back</div>
       <h1 className="section-title">Sign in</h1>
-      <p className="auth-intro">Return to your Atelier Noir account.</p>
+      <p className="auth-intro">Return to your VEXRA account.</p>
       <AuthForm mode="login" />
     </main>
   );

@@ -115,6 +115,39 @@
     .store-actions { display: flex; gap: 16px; }
     .store-actions a { text-underline-offset: 2px; }
 
+    .campaign-strip {
+      position: fixed;
+      top: 116px;
+      left: 50%;
+      z-index: 99999;
+      display: grid;
+      width: min(560px, calc(100vw - 32px));
+      gap: 4px;
+      padding: 8px;
+      border-radius: 12px;
+      background: rgba(255,255,255,.92);
+      box-shadow: 0 6px 24px rgba(0,0,0,.08);
+      transform: translateX(-50%);
+    }
+
+    .campaign-strip[hidden] { display: none; }
+    .campaign-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      padding: 5px;
+      border-radius: 8px;
+      color: #000;
+      text-decoration: none;
+    }
+
+    .campaign-item:hover { background: rgba(0,0,0,.04); }
+    .campaign-item img { width: 42px; height: 42px; flex: 0 0 42px; border-radius: 5px; object-fit: cover; }
+    .campaign-copy { display: grid; min-width: 0; gap: 2px; font-size: 10px; line-height: 1.35; }
+    .campaign-copy strong { font-size: 11px; }
+    .campaign-copy span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
     .nav {
       position: absolute;
       left: 50%;
@@ -385,7 +418,10 @@
       .sizes { gap: 8px; }
       .price { font-size: 30px; }
       .floating-panel { top: 100px; padding: 16px; }
+      .campaign-strip { top: 92px; width: calc(100vw - 24px); }
     }
+
+    body.detail-open .campaign-strip { opacity: 0; pointer-events: none; }
 
     @media (prefers-reduced-motion: reduce) {
       .model, .model-content, .detail-panel { transition-duration: 0ms; }
@@ -429,6 +465,8 @@
       <a href="https://www.google.com/maps/dir/?api=1&amp;destination=VEXRA+Streetwear+Clothing%2C+Bakar+Ali+%26+Sons+Lane%2C+Lonavala%2C+Maharashtra+410401" target="_blank" rel="noopener noreferrer">Get directions</a>
     </div>
   </aside>
+
+  <aside class="campaign-strip" id="campaign-strip" aria-label="Current campaigns" hidden></aside>
 
   <section class="floating-panel" id="search-panel" aria-label="Search products" hidden>
     <div class="panel-heading">
@@ -478,6 +516,7 @@
       var stage = document.getElementById("stage");
       var brand = document.getElementById("brand");
       var storeStatus = document.getElementById("store-status");
+      var campaignStrip = document.getElementById("campaign-strip");
       var progress = 0;
       var lastTime = null;
       var paused = false;
@@ -858,6 +897,46 @@
         }
       }
 
+      async function loadPromotions() {
+        try {
+          var response = await fetch("/api/promotions", { cache: "no-store" });
+          var data = await response.json().catch(function () { return null; });
+          if (!response.ok) {
+            var message = data && typeof data.error === "string" ? data.error : "Unable to load current campaigns.";
+            throw new Error(message);
+          }
+          if (!data || !Array.isArray(data.promotions)) throw new Error("The campaign service returned an invalid response.");
+          data.promotions.slice(0, 4).forEach(function (promotion) {
+            if (typeof promotion.href !== "string" || !promotion.href.startsWith("/") || promotion.href.startsWith("//")) return;
+            var link = document.createElement("a");
+            link.className = "campaign-item";
+            link.href = promotion.href;
+            if (typeof promotion.imageUrl === "string" && promotion.imageUrl) {
+              var image = document.createElement("img");
+              image.src = promotion.imageUrl;
+              image.alt = typeof promotion.imageAlt === "string" ? promotion.imageAlt : "";
+              image.loading = "lazy";
+              link.appendChild(image);
+            }
+            var copy = document.createElement("span");
+            copy.className = "campaign-copy";
+            var title = document.createElement("strong");
+            title.textContent = promotion.title;
+            copy.appendChild(title);
+            if (typeof promotion.description === "string" && promotion.description) {
+              var description = document.createElement("span");
+              description.textContent = promotion.description;
+              copy.appendChild(description);
+            }
+            link.appendChild(copy);
+            campaignStrip.appendChild(link);
+          });
+          campaignStrip.hidden = campaignStrip.childElementCount === 0;
+        } catch (error) {
+          console.error("[promotions] Failed to load campaigns.", error);
+        }
+      }
+
       function frame(now) {
         if (lastTime === null) lastTime = now;
         var dt = now - lastTime;
@@ -901,6 +980,7 @@
       window.addEventListener("popstate", closeDetail);
       requestAnimationFrame(frame);
       loadProducts();
+      loadPromotions();
     }());
   </script>
 </body>

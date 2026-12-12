@@ -16,7 +16,7 @@ This file is the working map of the site's user flows, admin capabilities, APIs,
 | --- | --- | --- |
 | Product creation | Add name, slug, copy, category, price, optional original price, sizes/stock, and up to 8 uploaded images; save a draft or publish | `POST /api/admin/products`; published products require an image and a size variant |
 | Product management | Change price, original sale price, visibility, featured status, image gallery and existing size stock | `PATCH /api/admin/products/[id]`; stock cannot go below reserved units, and a size/SKU is not deleted |
-| Campaigns / ads | Upload one image, set title/copy, same-site destination, optional schedule, then publish or unpublish | `POST|PATCH /api/admin/promotions`; active campaigns appear on the home page and `GET /api/promotions` |
+| Campaigns / ads | Upload one image, set title/copy, same-site destination, optional schedule, then publish or unpublish | `POST|PATCH /api/admin/promotions`; active campaigns appear on the VEXRA runway and `GET /api/promotions` |
 | Sales overview | View total paid sales and the latest 10 orders, with customer name, date, status, and total | Server-rendered `/admin`; only paid/in-progress/shipped/delivered order totals count as sales |
 | Session | Sign out of the admin | `POST /api/auth/logout` |
 
@@ -26,12 +26,12 @@ The admin currently provides a read-only recent-orders view. It does not expose 
 
 ## User-facing routes and actions
 
-- `/` — published arrivals, sale rail, featured products, campaign cards, and category links.
+- `/` — redirects to the connected VEXRA storefront at `/runway.html`.
 - `/shop` — category/new/sale filters; product cards lead to `/product/[slug]`.
 - `/product/[slug]` — product gallery, sale pricing, size availability, and add-to-cart action.
 - `/cart` — quantity changes/removal use `/api/cart/items`; checkout uses `/api/checkout`.
 - `/login`, `/register`, `/account` — customer auth and order history.
-- `/runway.html` — VEXRA runway; its same-origin catalog/cart controls use `/api/products` and `/api/cart/items`.
+- `/runway.html` — default VEXRA runway; its same-origin catalog, campaign, and cart controls use `/api/products`, `/api/promotions`, and `/api/cart/items`.
 - `/admin/login` and `/admin` — separate admin authentication and protected control room.
 
 Relevant API surface:
@@ -67,4 +67,4 @@ The initial PostgreSQL migration assumes a new/empty Supabase schema. Do not app
 
 ## Validation checklist
 
-Run `npm run typecheck` and `npm test`. For an actual Supabase smoke test, configure the ignored `.env`, use `USE_SUPABASE=true`, sign in as an admin, upload an image, publish a product/campaign, and confirm the public listing and image load. No Supabase project credentials are stored in this repository.
+Run `npm run dev` to start the connected storefront and open it automatically in your default browser at `http://localhost:3000/`. The root route redirects to `/runway.html`. For an actual Supabase smoke test, configure the ignored `.env`, use `USE_SUPABASE=true`, sign in as an admin, upload an image, publish a product/campaign, and confirm the public listing and image load. No Supabase project credentials are stored in this repository.

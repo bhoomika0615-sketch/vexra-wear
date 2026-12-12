@@ -47,7 +47,7 @@ export function CheckoutForm() {
         key: data.keyId,
         amount: data.amount,
         currency: data.currency,
-        name: "ATELIER NOIR",
+        name: "VEXRA STREETWEAR",
         description: `Order ${data.orderNumber}`,
         order_id: data.razorpayOrderId,
         handler: () => {

@@ -29,6 +29,27 @@ function assertPortAvailable(port) {
   });
 }
 
+async function waitForUrl(url) {
+  const deadline = Date.now() + 60_000;
+  while (Date.now() < deadline) {
+    if (stopping) throw new Error(`The development server exited before ${url} became ready.`);
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout(2_000) });
+      if (response.ok) return;
+    } catch {}
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  throw new Error(`The storefront did not become ready at ${url}.`);
+}
+
+function openBrowser(url) {
+  const command = process.platform === "win32" ? "cmd.exe" : process.platform === "darwin" ? "open" : "xdg-open";
+  const args = process.platform === "win32" ? ["/c", "start", "", url] : [url];
+  const browser = spawn(command, args, { detached: true, stdio: "ignore", windowsHide: true });
+  browser.once("error", (error) => console.warn("Could not open a browser automatically:", error.message));
+  browser.unref();
+}
+
 function stopServers(signal = "SIGTERM") {
   if (stopping) return;
   stopping = true;
@@ -36,6 +57,9 @@ function stopServers(signal = "SIGTERM") {
     if (server.exitCode === null) server.kill(signal);
   }
 }
+
+process.on("SIGINT", () => stopServers("SIGINT"));
+process.on("SIGTERM", () => stopServers("SIGTERM"));
 
 try {
   await Promise.all([assertPortAvailable(3000), assertPortAvailable(3443)]);
@@ -87,11 +111,11 @@ try {
     });
     console.log(`${config.name}: ${config.name === "HTTPS" ? "https" : "http"}://localhost:${config.port}`);
   }
+  await waitForUrl("http://localhost:3000/");
+  openBrowser("http://localhost:3000/");
+  console.log("Opened the VEXRA storefront in your default browser.");
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);
   stopServers();
   process.exitCode = 1;
 }
-
-process.on("SIGINT", () => stopServers("SIGINT"));
-process.on("SIGTERM", () => stopServers("SIGTERM"));

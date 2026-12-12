@@ -9,7 +9,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     where: { published: true },
     select: { slug: true, updatedAt: true }
   });
-  const staticPages = ["/", "/shop", "/journal", "/off-the-rail"];
+  const staticPages = ["/runway.html", "/shop", "/journal", "/off-the-rail"];
   return [
     ...staticPages.map((path) => ({
       url: new URL(path, siteUrl).toString(),

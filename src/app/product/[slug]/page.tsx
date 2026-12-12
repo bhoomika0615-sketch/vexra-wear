@@ -60,7 +60,7 @@ export default async function ProductPage({ params }: ProductParams) {
     description: product.description,
     sku: product.variants[0]?.sku,
     image: product.images.map((image) => image.url),
-    brand: { "@type": "Brand", name: "Atelier Noir" },
+    brand: { "@type": "Brand", name: "VEXRA Streetwear" },
     offers: {
       "@type": "Offer",
       url: new URL(`/product/${encodeURIComponent(product.slug)}`, siteUrl).toString(),
@@ -88,7 +88,7 @@ export default async function ProductPage({ params }: ProductParams) {
           ))}
         </div>
         <div className="product-details">
-          <div className="eyebrow">{product.category} / ATELIER NOIR</div>
+          <div className="eyebrow">{product.category} / VEXRA</div>
           <h1 className="serif product-title">{product.name}</h1>
           <p className="product-price">
             ₹{(product.pricePaise / 100).toLocaleString("en-IN")}

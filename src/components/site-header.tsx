@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { Menu, ShoppingBag, UserRound, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
@@ -11,7 +12,7 @@ const MOBILE_NAV_ITEMS = [
   { href: "/shop?category=Outerwear", label: "Outerwear" },
   { href: "/shop?category=Essentials", label: "Essentials" },
   { href: "/shop?category=Tailoring", label: "Tailoring" },
-  { href: "/#sartorial-lab", label: "Studio rail" },
+  { href: "/runway.html", label: "Runway" },
   { href: "/journal", label: "Journal" }
 ];
 
@@ -80,13 +81,15 @@ export function SiteHeader() {
           ))}
         </div>
 
-        <Link href="/" className="wordmark" aria-label="Atelier Noir home">ATELIER <span>NOIR</span></Link>
+        <Link href="/" className="brand-logo-link" aria-label="VEXRA Streetwear home">
+          <Image className="brand-logo" src="/vexra-logo.jpeg" alt="VEXRA Streetwear Clothing" width={965} height={370} priority />
+        </Link>
         <nav className="nav-desktop" aria-label="Main navigation">
           <Link className="navlink" href="/shop">Shop</Link>
           <Link className="navlink" href="/shop?collection=new">New</Link>
           <Link className="navlink" href="/shop?collection=sale">Sale</Link>
           <Link className="navlink" href="/shop?category=Outerwear">Outerwear</Link>
-          <Link className="navlink" href="/#sartorial-lab">Studio</Link>
+          <Link className="navlink" href="/runway.html">Runway</Link>
           <Link className="navlink" href="/journal">Journal</Link>
         </nav>
         <nav className="header-actions" aria-label="Account and shopping bag">

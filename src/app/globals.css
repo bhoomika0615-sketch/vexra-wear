@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -16,8 +15,8 @@
   --forest: var(--secondary);
   --sage: #e6e2de;
   --citron: #e0c298;
-  --serif: 'Playfair Display', Georgia, serif;
-  --sans: 'DM Sans', Arial, sans-serif;
+  --serif: "Instrument Serif", Didot, "Bodoni 72", "Times New Roman", Times, serif;
+  --sans: "Suisse Intl", "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -200,6 +199,8 @@ button, a, summary { -webkit-tap-highlight-color: transparent; }
   white-space: nowrap;
 }
 .wordmark span { color: var(--accent); }
+.brand-logo-link { display: block; width: 150px; justify-self: start; line-height: 0; }
+.brand-logo { display: block; width: 100%; height: auto; object-fit: contain; }
 .nav-desktop { display: flex; align-items: center; gap: clamp(20px, 3vw, 42px); }
 .navlink { font-size: 10px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
 .nav-desktop .navlink { position: relative; padding: 10px 0; }
@@ -390,8 +391,10 @@ button, a, summary { -webkit-tap-highlight-color: transparent; }
 .footer { padding: 58px 0 26px; background: var(--secondary); color: var(--paper); }
 .footer-top { display: flex; justify-content: space-between; gap: 30px; flex-wrap: wrap; }
 .footer-brand { max-width: 310px; }
-.footer-brand .wordmark { font-size: 19px; }
+.footer-logo-link { display: inline-block; width: 170px; }
 .footer-brand p { color: #aaa79f; font-size: 11px; line-height: 1.8; }
+.footer-contact { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; color: var(--paper); font-size: 10px; }
+.footer-contact a { text-decoration: underline; text-underline-offset: 3px; }
 .footer-links { display: flex; flex-wrap: wrap; gap: 25px; align-items: flex-start; font-size: 9px; letter-spacing: .13em; text-transform: uppercase; }
 .footer-links a:hover { color: var(--citron); }
 .footer-legal { margin-top: 50px; padding-top: 17px; border-top: 1px solid #41413c; color: #aaa79f; font-size: 8px; letter-spacing: .14em; }
@@ -459,7 +462,7 @@ button, a, summary { -webkit-tap-highlight-color: transparent; }
   .container { width: calc(100% - 36px); }
   .announcement-bar { min-height: 32px; font-size: 8px; }
   .header { height: 68px; grid-template-columns: 42px 1fr auto; padding-inline: 18px; }
-  .wordmark { justify-self: center; font-size: 17px; }
+  .brand-logo-link { width: 135px; justify-self: center; }
   .mobile-menu-button { width: 36px; height: 36px; }
   .mobile-menu-panel { top: calc(100% + 8px); left: 0; width: min(280px, calc(100vw - 24px)); padding: 0 18px 16px; border: 1px solid var(--line); background: rgba(253, 249, 245, 0.98); box-shadow: 0 16px 35px rgba(24, 23, 20, .12); }
   .mobile-menu-panel.open { padding-top: 12px; }
@@ -524,7 +527,7 @@ button, a, summary { -webkit-tap-highlight-color: transparent; }
 }
 @media (max-width: 380px) {
   .announcement-bar { gap: 5px; padding-inline: 8px; font-size: 7px; }
-  .wordmark { font-size: 15px; }
+  .brand-logo-link { width: 120px; }
   .header-actions { gap: 10px; }
   .hero-image { min-height: 360px; }
   .hero-actions { align-items: flex-start; flex-direction: column; }

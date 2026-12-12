@@ -7,24 +7,23 @@ import { ScrollProgress } from "@/components/scroll-progress";
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL || "http://localhost:3000"),
   title: {
-    default: "ATELIER NOIR — Modern Menswear",
-    template: "%s — ATELIER NOIR"
+    default: "VEXRA Streetwear — Lonavala",
+    template: "%s — VEXRA Streetwear"
   },
-  description: "Discover considered modern menswear, architectural silhouettes, new arrivals, and sale pieces from Atelier Noir.",
-  applicationName: "Atelier Noir",
-  alternates: { canonical: "/" },
+  description: "Discover VEXRA streetwear in Lonavala. Shop new arrivals, explore the collection, and find store directions.",
+  applicationName: "VEXRA Streetwear",
   openGraph: {
     type: "website",
-    siteName: "Atelier Noir",
-    title: "ATELIER NOIR — Modern Menswear",
-    description: "A study in contemporary form, texture and individuality.",
-    images: [{ url: "/atelier-noir-campaign.webp", width: 1200, height: 630, alt: "Atelier Noir modern menswear campaign" }]
+    siteName: "VEXRA Streetwear",
+    title: "VEXRA Streetwear — Lonavala",
+    description: "Discover VEXRA streetwear in Lonavala. Shop new arrivals and explore the collection.",
+    images: [{ url: "/vexra-logo.jpeg", width: 965, height: 370, alt: "VEXRA Streetwear Clothing" }]
   },
   twitter: {
-    card: "summary_large_image",
-    title: "ATELIER NOIR — Modern Menswear",
-    description: "Considered materials, deliberate proportions, and pieces designed to earn their place.",
-    images: ["/atelier-noir-campaign.webp"]
+    card: "summary",
+    title: "VEXRA Streetwear — Lonavala",
+    description: "Discover VEXRA streetwear in Lonavala.",
+    images: ["/vexra-logo.jpeg"]
   },
   robots: { index: true, follow: true }
 };

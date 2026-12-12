@@ -6,8 +6,8 @@ import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Shop Modern Menswear",
-  description: "Browse the Atelier Noir collection by category, new arrivals, and current sale prices.",
+  title: "Shop VEXRA Streetwear",
+  description: "Browse the VEXRA collection by category, new arrivals, and current sale prices.",
   alternates: { canonical: "/shop" }
 };
 
@@ -58,7 +58,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   return (
     <main className="container shop-page">
       <Reveal className="shop-intro">
-        <div className="eyebrow"><span className="shop-kicker-dot" /> Atelier Noir / The collection</div>
+        <div className="eyebrow"><span className="shop-kicker-dot" /> VEXRA / The collection</div>
         <div className="shop-title-row">
           <h1 className="shop-title">{title}<span>.</span></h1>
           <p>Good clothes don’t ask for attention.<br />They just keep earning a place.</p>
