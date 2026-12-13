@@ -34,6 +34,7 @@ function AdminProductRow({ product }: { product: ProductRow }) {
   const [variants, setVariants] = useState(product.variants);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState("");
+  const [deleting, setDeleting] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -70,6 +71,7 @@ function AdminProductRow({ product }: { product: ProductRow }) {
       const data: unknown = await response.json().catch(() => null);
       if (!response.ok) throw new Error(messageFrom(data));
       setFeedback("Product updated.");
+      window.localStorage.setItem("vexra-catalog-version", String(Date.now()));
       router.refresh();
     } catch (error) {
       console.error("[admin-product-list] Update failed.", error);
@@ -80,6 +82,24 @@ function AdminProductRow({ product }: { product: ProductRow }) {
   }
 
   const available = product.variants.reduce((total, variant) => total + Math.max(variant.stock - variant.reserved, 0), 0);
+
+  async function removeProduct() {
+    if (!window.confirm(`Delete "${product.name}"?`)) return;
+    setDeleting(true);
+    setFeedback("");
+    try {
+      const response = await fetch(`/api/admin/products/${encodeURIComponent(product.id)}`, { method: "DELETE" });
+      const data: unknown = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(messageFrom(data));
+      setFeedback("Product deleted.");
+      window.localStorage.setItem("vexra-catalog-version", String(Date.now()));
+      router.refresh();
+    } catch (error) {
+      setFeedback(error instanceof Error ? error.message : "Unable to delete the product.");
+    } finally {
+      setDeleting(false);
+    }
+  }
 
   return (
     <article className="admin-product-row">
@@ -134,7 +154,10 @@ function AdminProductRow({ product }: { product: ProductRow }) {
           </div>
           <p className="admin-field-hint">Stock cannot be reduced below units already reserved. Set a size to zero to stop selling it.</p>
         </details>
-        <button className="button" type="submit" disabled={busy}>{busy ? "Saving…" : "Save changes"}</button>
+        <div className="admin-product-options">
+          <button className="button" type="submit" disabled={busy}>{busy ? "Saving…" : "Save changes"}</button>
+          <button className="text-link" type="button" disabled={deleting} onClick={() => void removeProduct()}>{deleting ? "Deleting…" : "Delete product"}</button>
+        </div>
       </form>
       {feedback && <p className="admin-product-feedback" role="status">{feedback}</p>}
     </article>

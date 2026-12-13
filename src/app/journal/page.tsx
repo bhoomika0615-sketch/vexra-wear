@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { RunwayLookbook } from "@/components/runway-lookbook";
 
 export const metadata: Metadata = {
   title: "Journal",
@@ -26,6 +27,9 @@ export default function JournalPage() {
           <p>We believe the best pieces make space for the person wearing them. The journal will grow with the collection, sharing the materials, references and ideas behind each edit.</p>
           <Link className="text-link" href="/shop">Explore the collection <span aria-hidden="true">↗</span></Link>
         </div>
+      </section>
+      <section className="journal-lookbook" aria-label="Current runway lookbook">
+        <RunwayLookbook />
       </section>
     </main>
   );

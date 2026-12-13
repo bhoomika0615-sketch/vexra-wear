@@ -75,7 +75,7 @@ try {
   const commonEnv = {
     ...process.env,
     APP_URL: "https://localhost:3443",
-    APP_URLS: "http://localhost:3000,https://localhost:3443"
+    APP_URLS: "http://localhost:3000,http://127.0.0.1:3000,https://localhost:3443"
   };
   const configurations = [
     { name: "HTTP", port: "3000", distDir: ".next-http", extraArgs: [] },

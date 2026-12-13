@@ -75,6 +75,15 @@
       transform-origin: top center;
     }
 
+    .model-content img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+
     .brand {
       position: fixed;
       left: 12px;
@@ -728,7 +737,7 @@
         document.getElementById("product-name").textContent = product.name;
         document.getElementById("product-description").textContent = product.description;
         document.getElementById("product-price").textContent = formatPrice(product.pricePaise);
-        document.getElementById("more-details").href = productUrl(product);
+        document.getElementById("more-details").href = product.slug ? productUrl(product) : "/shop";
         document.getElementById("cart-feedback").replaceChildren();
         renderSizeOptions(product);
         renderWishlist();
@@ -847,8 +856,28 @@
         var content = document.createElement("div");
         content.className = "model-content";
         element.appendChild(content);
+        var mediaUrl = product.runwayMediaUrl;
+        if (mediaUrl && product.runwayMediaType === "VIDEO") {
+          var video = document.createElement("video");
+          video.src = mediaUrl;
+          video.autoplay = true;
+          video.loop = true;
+          video.muted = true;
+          video.playsInline = true;
+          content.appendChild(video);
+        } else if (mediaUrl) {
+          var image = document.createElement("img");
+          image.src = mediaUrl;
+          image.alt = product.runwayMediaAlt || product.name;
+          content.appendChild(image);
+        } else if (Array.isArray(product.images) && product.images[0]) {
+          var fallback = document.createElement("img");
+          fallback.src = product.images[0].url;
+          fallback.alt = product.images[0].alt || product.name;
+          content.appendChild(fallback);
+        }
         stage.insertBefore(element, stage.firstChild);
-        var model = { element: element, content: content, video: null, product: product };
+        var model = { element: element, content: content, video: product.runwayMediaType === "VIDEO" ? content.querySelector("video") : null, product: product };
         element.addEventListener("mouseenter", function () { onModelEnter(index); });
         element.addEventListener("mouseleave", onModelLeave);
         element.addEventListener("click", function () { openDetail(index); });
@@ -863,6 +892,38 @@
 
       async function loadProducts() {
         try {
+          var runwayResponse = await fetch("/api/runway?ts=" + Date.now(), { cache: "no-store" });
+          var runwayData = await runwayResponse.json().catch(function () { return null; });
+          if (runwayResponse.ok && runwayData && Array.isArray(runwayData.looks) && runwayData.looks.length) {
+            products = runwayData.looks.map(function (look) {
+              var linked = Array.isArray(look.products) ? look.products[0] : null;
+              if (linked) {
+                return Object.assign({}, linked, {
+                  name: look.title || linked.name,
+                  description: look.description || linked.description,
+                  runwayMediaUrl: look.mediaUrl,
+                  runwayMediaType: look.mediaType,
+                  runwayMediaAlt: look.mediaAlt,
+                  runwayProducts: look.products
+                });
+              }
+              return {
+                id: look.id,
+                slug: "",
+                name: look.title,
+                description: look.description || (runwayData.collection && runwayData.collection.description) || "VEXRA runway look",
+                category: "Runway",
+                pricePaise: 0,
+                compareAtPaise: null,
+                images: [],
+                variants: [],
+                runwayMediaUrl: look.mediaUrl,
+                runwayMediaType: look.mediaType,
+                runwayMediaAlt: look.mediaAlt,
+                runwayProducts: look.products
+              };
+            });
+          } else {
           var response = await fetch("/api/products", { cache: "no-store" });
           var data = await response.json().catch(function () { return null; });
           if (!response.ok) {
@@ -875,6 +936,11 @@
               return variant.stock - (variant.reserved || 0) > 0;
             });
           });
+          }
+          models.forEach(function (model) {
+            model.element.remove();
+          });
+          models = [];
           models = products.map(function (product, index) { return makeModel(index); });
           spacing = models.length ? PERIOD / models.length : 0;
           models.forEach(function (model, index) {
@@ -979,6 +1045,12 @@
       window.addEventListener("resize", updateScale);
       window.addEventListener("popstate", closeDetail);
       requestAnimationFrame(frame);
+      window.setInterval(function () {
+        if (document.visibilityState === "visible") loadProducts();
+      }, 10000);
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") loadProducts();
+      });
       loadProducts();
       loadPromotions();
     }());

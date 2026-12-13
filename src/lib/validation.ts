@@ -134,6 +134,64 @@ export const promotionSchema = z.object({
   }
 });
 
+export const runwaySchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  slug: z.string().trim().min(2).max(140).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  description: z.string().trim().max(3000).default(""),
+  season: z.string().trim().max(80).default(""),
+  designer: z.string().trim().max(120).default(""),
+  startsAt: z.string().datetime().nullable().optional(),
+  endsAt: z.string().datetime().nullable().optional(),
+  published: z.boolean().default(false),
+  featured: z.boolean().default(false),
+  looks: z.array(z.object({
+    id: z.string().cuid().optional(),
+    title: z.string().trim().min(2).max(120),
+    description: z.string().trim().max(2000).default(""),
+    mediaUrl: imageUrlSchema,
+    mediaType: z.enum(["IMAGE", "VIDEO"]),
+    mediaAlt: z.string().trim().max(160).default(""),
+    position: z.number().int().min(0).max(1000).optional(),
+    productIds: z.array(z.string().cuid()).max(20).default([])
+  }).strict()).max(100).default([])
+}).strict().superRefine((collection, context) => {
+  if (collection.startsAt && collection.endsAt && collection.endsAt <= collection.startsAt) {
+    context.addIssue({ code: z.ZodIssueCode.custom, message: "The runway end must be after it starts.", path: ["endsAt"] });
+  }
+});
+
+export const lookbookSchema = z.object({
+  title: z.string().trim().min(2).max(120),
+  slug: z.string().trim().min(2).max(140).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  subtitle: z.string().trim().max(280).default(""),
+  line: z.string().trim().max(280).default(""),
+  footer: z.string().trim().max(160).default(""),
+  wordmark: z.string().trim().max(40).default("VEXRA"),
+  tint: z.string().trim().regex(/^#[0-9a-fA-F]{6}$/).default("#9a805b"),
+  paper: z.string().trim().regex(/^#[0-9a-fA-F]{6}$/).default("#f3f7f9"),
+  background: z.string().trim().regex(/^#[0-9a-fA-F]{6}$/).default("#171716"),
+  published: z.boolean().default(false),
+  featured: z.boolean().default(false),
+  startsAt: z.string().datetime().nullable().optional(),
+  endsAt: z.string().datetime().nullable().optional(),
+  sheets: z.array(z.object({
+    title: z.string().trim().min(2).max(120),
+    detail: z.string().trim().max(280).default(""),
+    code: z.string().trim().max(40).default(""),
+    imageUrl: imageUrlSchema,
+    imageAlt: z.string().trim().max(160).default(""),
+    position: z.number().int().min(0).max(1000).optional(),
+    productIds: z.array(z.string().cuid()).max(20).default([])
+  }).strict()).max(4).default([])
+}).strict().superRefine((lookbook, context) => {
+  if (lookbook.startsAt && lookbook.endsAt && lookbook.endsAt <= lookbook.startsAt) {
+    context.addIssue({ code: z.ZodIssueCode.custom, message: "The lookbook end must be after it starts.", path: ["endsAt"] });
+  }
+  if (lookbook.published && lookbook.sheets.length === 0) {
+    context.addIssue({ code: z.ZodIssueCode.custom, message: "Add at least one lookbook sheet before publishing.", path: ["sheets"] });
+  }
+});
+
 export const shippingAddressSchema = z.object({
   fullName: z.string().trim().min(2).max(100),
   line1: z.string().trim().min(3).max(180),

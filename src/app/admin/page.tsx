@@ -6,6 +6,8 @@ import { AdminProductList } from "@/components/admin-product-list";
 import { AdminPromotionForm } from "@/components/admin-promotion-form";
 import { AdminPromotionList } from "@/components/admin-promotion-list";
 import { AdminSignOut } from "@/components/admin-sign-out";
+import { AdminRunwayManager } from "@/components/admin-runway-manager";
+import { AdminLookbookManager } from "@/components/admin-lookbook-manager";
 export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
@@ -13,7 +15,7 @@ export default async function AdminPage() {
   if (!user) redirect("/admin/login");
   if (user.role !== "ADMIN" && user.role !== "SUPER_ADMIN") redirect("/");
 
-  const [productCount, orderCount, customerCount, sales, products, promotions, recentOrders] = await Promise.all([
+  const [productCount, orderCount, customerCount, sales, products, promotions, recentOrders, runwayCollections, lookbooks] = await Promise.all([
     prisma.product.count(),
     prisma.order.count(),
     prisma.user.count({ where: { role: "CUSTOMER" } }),
@@ -41,6 +43,24 @@ export default async function AdminPage() {
       },
       orderBy: { createdAt: "desc" },
       take: 10
+    }),
+    prisma.runwayCollection.findMany({
+      include: {
+        looks: {
+          orderBy: { position: "asc" },
+          include: { products: { orderBy: { position: "asc" }, select: { productId: true } } }
+        }
+      },
+      orderBy: { createdAt: "desc" }
+    }),
+    prisma.lookbook.findMany({
+      include: {
+        sheets: {
+          orderBy: { position: "asc" },
+          include: { products: { orderBy: { position: "asc" }, select: { productId: true } } }
+        }
+      },
+      orderBy: { createdAt: "desc" }
     })
   ]);
   const metrics = [
@@ -72,6 +92,32 @@ export default async function AdminPage() {
       <AdminProductList products={products} />
       <AdminPromotionForm />
       <AdminPromotionList promotions={promotions} />
+      <AdminRunwayManager
+        collections={runwayCollections.map((collection) => ({
+          ...collection,
+          startsAt: collection.startsAt?.toISOString() ?? null,
+          endsAt: collection.endsAt?.toISOString() ?? null
+        }))}
+        products={products.map((product) => ({
+          id: product.id,
+          name: product.name,
+          slug: product.slug,
+          published: product.published
+        }))}
+      />
+      <AdminLookbookManager
+        lookbooks={lookbooks.map((lookbook) => ({
+          ...lookbook,
+          startsAt: lookbook.startsAt?.toISOString() ?? null,
+          endsAt: lookbook.endsAt?.toISOString() ?? null
+        }))}
+        products={products.map((product) => ({
+          id: product.id,
+          name: product.name,
+          slug: product.slug,
+          published: product.published
+        }))}
+      />
       <section className="admin-product-manager" aria-labelledby="admin-orders-title">
         <div className="eyebrow">Commerce / recent activity</div>
         <h2 id="admin-orders-title">Recent orders</h2>

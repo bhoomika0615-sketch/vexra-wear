@@ -51,6 +51,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
           return jsonError("Stock cannot be lower than units already reserved in carts or orders.", 400);
         }
       }
+
     }
 
     const { images, variants, ...data } = parsed.data;
@@ -93,6 +94,25 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       });
     });
     return NextResponse.json({ product }, { headers: { "Cache-Control": "no-store" } });
+  } catch (error) {
+    return serverError(error);
+  }
+}
+
+export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    const admin = await adminOrResponse();
+    if (admin instanceof NextResponse) return admin;
+    if (!assertSameOrigin(request)) return jsonError("Invalid request origin.", 403);
+    const { id } = await params;
+    const product = await prisma.product.findUnique({
+      where: { id },
+      select: { id: true, name: true, orderItems: { select: { id: true }, take: 1 } }
+    });
+    if (!product) return jsonError("Product not found.", 404);
+    if (product.orderItems.length) return jsonError("Products with existing orders can be unpublished but cannot be deleted.", 409);
+    await prisma.product.delete({ where: { id } });
+    return NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     return serverError(error);
   }

@@ -63,6 +63,8 @@ model Product {
   images      ProductImage[]
   variants    ProductVariant[]
   orderItems  OrderItem[]
+  runwayLooks RunwayLookProduct[]
+  lookbookSheets LookbookSheetProduct[]
   @@index([published, featured])
   @@index([category])
 }
@@ -187,4 +189,94 @@ model Payment {
 model WebhookEvent {
   id        String   @id
   createdAt DateTime @default(now())
+}
+
+model Lookbook {
+  id          String         @id @default(cuid())
+  title       String
+  slug        String         @unique
+  subtitle    String         @default("")
+  line        String         @default("")
+  footer      String         @default("")
+  wordmark    String         @default("VEXRA")
+  tint        String         @default("#9a805b")
+  paper       String         @default("#f3f7f9")
+  background  String         @default("#171716")
+  published   Boolean        @default(false)
+  featured    Boolean        @default(false)
+  startsAt    DateTime?
+  endsAt      DateTime?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  sheets      LookbookSheet[]
+  @@index([published, featured, startsAt, endsAt])
+}
+
+model LookbookSheet {
+  id          String               @id @default(cuid())
+  lookbookId  String
+  title       String
+  detail      String               @default("")
+  code        String               @default("")
+  imageUrl    String
+  imageAlt    String               @default("")
+  position    Int                  @default(0)
+  lookbook    Lookbook             @relation(fields: [lookbookId], references: [id], onDelete: Cascade)
+  products    LookbookSheetProduct[]
+  @@index([lookbookId, position])
+}
+
+model LookbookSheetProduct {
+  id        String       @id @default(cuid())
+  sheetId   String
+  productId String
+  position  Int          @default(0)
+  sheet     LookbookSheet @relation(fields: [sheetId], references: [id], onDelete: Cascade)
+  product   Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  @@unique([sheetId, productId])
+  @@index([productId])
+}
+
+model RunwayCollection {
+  id          String       @id @default(cuid())
+  name        String
+  slug        String       @unique
+  description String       @default("")
+  season      String       @default("")
+  designer    String       @default("")
+  startsAt    DateTime?
+  endsAt      DateTime?
+  published   Boolean      @default(false)
+  featured    Boolean      @default(false)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  looks       RunwayLook[]
+  @@index([published, featured, startsAt, endsAt])
+}
+
+model RunwayLook {
+  id           String               @id @default(cuid())
+  collectionId String
+  title        String
+  description  String               @default("")
+  mediaUrl     String
+  mediaType    String               @default("IMAGE")
+  mediaAlt     String               @default("")
+  position     Int                  @default(0)
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+  collection   RunwayCollection    @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  products     RunwayLookProduct[]
+  @@index([collectionId, position])
+}
+
+model RunwayLookProduct {
+  id       String     @id @default(cuid())
+  lookId   String
+  productId String
+  position Int        @default(0)
+  look     RunwayLook @relation(fields: [lookId], references: [id], onDelete: Cascade)
+  product  Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  @@unique([lookId, productId])
+  @@index([productId])
 }

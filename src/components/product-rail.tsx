@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ClothingRailHero, { type GarmentKind, type RailGarment } from "@/components/ui/product-rail-gallery";
 
 export type ProductRailItem = {
   id: string;
@@ -41,6 +42,16 @@ function formatPrice(pricePaise: number) {
   return `₹${(pricePaise / 100).toLocaleString("en-IN")}`;
 }
 
+function garmentKind(category: string): GarmentKind {
+  const normalized = category.toLowerCase();
+  if (normalized.includes("knit") || normalized.includes("sweater")) return "knit";
+  if (normalized.includes("hood")) return "hoodie";
+  if (normalized.includes("shirt")) return "shirt";
+  if (normalized.includes("jacket")) return "jacket";
+  if (normalized.includes("coat") || normalized.includes("outer")) return "coat";
+  return "tee";
+}
+
 export function ProductRail({ sectionId, eyebrow, title, description, products, href, emptyMessage }: ProductRailProps) {
   const headingId = sectionId ? `${sectionId}-heading` : undefined;
 
@@ -60,45 +71,26 @@ export function ProductRail({ sectionId, eyebrow, title, description, products, 
       </header>
 
       {products.length ? (
-        <div className="product-rail-display">
-          <div className="product-rail-bar" aria-hidden="true" />
-          <div className="product-rail-track" role="group" aria-label={`${products.length} available products`}>
-            {products.map((product) => {
-              const onSale = product.compareAtPaise !== null && product.compareAtPaise > product.pricePaise;
-              const discount = onSale && product.compareAtPaise
-                ? Math.round((1 - product.pricePaise / product.compareAtPaise) * 100)
-                : 0;
-
-              return (
-                <Link className="product-rail-card" href={`/product/${product.slug}`} key={product.id}>
-                  <div className="product-rail-image">
-                    {product.images[0] ? (
-                      <img src={product.images[0].url} alt={product.images[0].alt} loading="lazy" />
-                    ) : (
-                      <span className="product-rail-image-fallback">{product.category}</span>
-                    )}
-                    <div className="product-rail-overlay" aria-hidden="true" />
-                    {onSale && <span className="product-rail-badge">-{discount}%</span>}
-                    <span className="product-rail-discover">View piece <span aria-hidden="true">↗</span></span>
-                  </div>
-                  <div className="product-rail-meta">
-                    <span>{product.category}</span>
-                    {product.availableQuantity <= 3 && <span>Only {product.availableQuantity} left</span>}
-                  </div>
-                  <div className="product-rail-name-price">
-                    <h3>{product.name}</h3>
-                    <div className="product-rail-prices">
-                      <span>{formatPrice(product.pricePaise)}</span>
-                      {onSale && product.compareAtPaise !== null && (
-                        <del>{formatPrice(product.compareAtPaise)}</del>
-                      )}
-                    </div>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
+        <ClothingRailHero
+          items={products.map((product): RailGarment => ({
+            id: product.id,
+            href: `/product/${product.slug}`,
+            name: product.name,
+            description: `${product.category} · ${formatPrice(product.pricePaise)}${product.availableQuantity <= 3 ? ` · Only ${product.availableQuantity} left` : ""}`,
+            kind: garmentKind(product.category),
+            image: product.images[0]?.url,
+            tag: formatPrice(product.pricePaise),
+            details: [product.category, `${product.availableQuantity} available`]
+          }))}
+          caption={description}
+          action={
+            <Link className="button" href={href}>Shop the edit <span aria-hidden="true">↗</span></Link>
+          }
+          autoplay
+          interval={2600}
+          hanger="none"
+          className="vexra-clothing-rail"
+        />
       ) : (
         <div className="product-rail-empty">
           <EmptyRailDisplay />

@@ -12,7 +12,9 @@ const MOBILE_NAV_ITEMS = [
   { href: "/shop?category=Outerwear", label: "Outerwear" },
   { href: "/shop?category=Essentials", label: "Essentials" },
   { href: "/shop?category=Tailoring", label: "Tailoring" },
-  { href: "/runway.html", label: "Runway" },
+  { href: "/runway", label: "Runway" },
+  { href: "/rail-rack", label: "Rail rack" },
+  { href: "/lookbook", label: "Lookbook" },
   { href: "/journal", label: "Journal" }
 ];
 
@@ -89,7 +91,8 @@ export function SiteHeader() {
           <Link className="navlink" href="/shop?collection=new">New</Link>
           <Link className="navlink" href="/shop?collection=sale">Sale</Link>
           <Link className="navlink" href="/shop?category=Outerwear">Outerwear</Link>
-          <Link className="navlink" href="/runway.html">Runway</Link>
+          <Link className="navlink" href="/runway">Runway</Link>
+          <Link className="navlink" href="/rail-rack">Rail rack</Link>
           <Link className="navlink" href="/journal">Journal</Link>
         </nav>
         <nav className="header-actions" aria-label="Account and shopping bag">

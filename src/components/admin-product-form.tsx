@@ -109,6 +109,7 @@ export function AdminProductForm() {
       if (!response.ok) throw new Error(responseMessage(data));
 
       setMessage(published ? "Product published with its size variants." : "Draft product saved.");
+      window.localStorage.setItem("vexra-catalog-version", String(Date.now()));
       setName("");
       setSlug("");
       setDescription("");
